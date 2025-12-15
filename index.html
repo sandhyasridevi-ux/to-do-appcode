@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>To-Do App</title>
+ 
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f1f519;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+ 
+    .container {
+        width: 350px;
+        background: #a3e96b;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+ 
+    h2 {
+        margin: 0 0 15px;
+        text-align: center;
+        color: #333;
+    }
+ 
+    .input-box {
+        display: flex;
+        gap: 10px;
+    }
+ 
+    .input-box input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        outline: none;
+    }
+ 
+    .input-box button {
+        padding: 10px 15px;
+        border: none;
+        background: #4CAF50;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+ 
+    ul {
+        margin-top: 20px;
+        padding: 0;
+        list-style: none;
+    }
+ 
+    li {
+        padding: 10px;
+        background: #fafafa;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-left: 5px solid transparent;
+    }
+ 
+    li.completed {
+        text-decoration: line-through;
+        opacity: 0.6;
+        border-left-color: green;
+    }
+ 
+    .delete-btn {
+        background: red;
+        color: white;
+        border: none;
+        padding: 5px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+ 
+<div class="container">
+    <h2>To-Do List</h2>
+ 
+    <div class="input-box">
+        <input id="taskInput" type="text" placeholder="Enter a task..." />
+        <button onclick="addTask()">Add</button>
+    </div>
+ 
+    <ul id="taskList"></ul>
+</div>
+ 
+<script>
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+ 
+    // Load saved tasks on page load
+    window.onload = () => {
+        const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+        tasks.forEach(task => addTaskToUI(task.text, task.completed));
+    };
+ 
+    function addTask() {
+        const text = taskInput.value.trim();
+        if (text === "") return alert("Enter a task");
+ 
+        addTaskToUI(text, false);
+        saveTasks();
+        taskInput.value = "";
+    }
+ 
+    function addTaskToUI(text, completed) {
+        const li = document.createElement("li");
+        li.textContent = text;
+ 
+        if (completed) li.classList.add("completed");
+ 
+        // Mark complete on click
+        li.onclick = () => {
+            li.classList.toggle("completed");
+            saveTasks();
+        };
+ 
+        // Delete button
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "X";
+        delBtn.className = "delete-btn";
+        delBtn.onclick = (e) => {
+            e.stopPropagation();
+            li.remove();
+            saveTasks();
+        };
+ 
+        li.appendChild(delBtn);
+        taskList.appendChild(li);
+    }
+ 
+    function saveTasks() {
+        const tasks = [];
+        document.querySelectorAll("li").forEach(li => {
+            tasks.push({
+                text: li.firstChild.textContent.trim(),
+                completed: li.classList.contains("completed")
+            });
+        });
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+</script>
+ 
+</body>
+</html>
